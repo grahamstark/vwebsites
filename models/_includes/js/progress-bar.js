@@ -122,8 +122,15 @@ function createUpdater( uid, rid ){
                     updater.stop();
                     activate_popups();
                     break;
+                case 'Z':
+                    // The run failed on the server; details are in the runner's log.
+                    $("#progress-indicator").html( "<div class='alert alert-danger' role='alert'>Sorry: the model run failed. The problem has been logged. Please try different settings, or try again later.</div>");
+                    updater.stop();
+                    activate_popups();
+                    break;
                 case 'X':
                 case 'Q':
+                case 'L':
                     updateProgress( responseFromUpdater.progress );
                     break;
                 case 'please_stop':

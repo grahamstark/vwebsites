@@ -1,0 +1,98 @@
+// see: https://colorcombinations.org/palettes/wada-241-red-orange-pale-lemon-yellow/
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900');
+
+$carmine: #cc1236;
+$dusky-green: #004f46;
+$slate-purple: #704357;
+$kariyasu: #DCCB7A;
+$rikyū-nezumi: #878A74;
+$neri-iro: #F3EBDA;
+
+
+// Default variable overrides
+
+$primary: $slate-purple;
+$secondary: #c5a56e;
+$success: $dusky-green;
+$info:  #ffefae;
+$warning: $carmine;
+$danger: $carmine;
+
+
+@import "../latest/scss/bootstrap";
+
+@import "extras";
+
+/*
+#ffefae
+#c5a56e
+#547076
+
+#faf7ef
+
+/* colorcombinations.org/palettes/wada-338-carmine-red-orange-yellow */
+:root {
+    --wada-338-carmine-red-orange-yellow-carmine-red: #a62c37;
+    --wada-338-carmine-red-orange-yellow-orange-yellow: #fcb315;
+    --wada-338-carmine-red-orange-yellow-dusky-green: #004f46;
+    --wada-338-carmine-red-orange-yellow-grayish-lavender---b: #c0a9b3;
+}
+
+#a62c37
+#fcb315
+#004f46
+#c0a9b3
+
+https://colorcombinations.org/palettes/kariyasu-rikyu/
+
+/* colorcombinations.org/palettes/kariyasu-rikyu */
+:root {
+    --kariyasu-rikyu-kariyasu: #DCCB7A;
+    --kariyasu-rikyu-rikyū-nezumi: #878A74;
+    --kariyasu-rikyu-neri-iro: #F3EBDA;
+}
+
+#DCCB7A
+#878A74
+#F3EBDA
+
+https://colorcombinations.org/palettes/wada-155-jasper-red-benzol-green/
+/* colorcombinations.org/palettes/wada-155-jasper-red-benzol-green */
+:root {
+    --wada-155-jasper-red-benzol-green-jasper-red: #eb5324;
+    --wada-155-jasper-red-benzol-green-benzol-green: #00978d;
+    --wada-155-jasper-red-benzol-green-deep-indigo: #051230;
+}
+#eb5324
+#00978d
+#051230
+
+// colorcombinations.org/palettes/kariyasu-rikyu
+{
+    "theme": {
+        "extend": {
+            "colors": {
+                "kariyasu": "#DCCB7A",
+                "rikyū-nezumi": "#878A74",
+                "neri-iro": "#F3EBDA"
+            }
+        }
+    }
+}
+
+/* colorcombinations.org/palettes/kariyasu-rikyu */
+:root {
+    --kariyasu-rikyu-kariyasu: #DCCB7A;
+    --kariyasu-rikyu-rikyū-nezumi: #878A74;
+    --kariyasu-rikyu-neri-iro: #F3EBDA;
+}
+
+https://colorcombinations.org/palettes/wada-225-carmine-dusky-green/
+/* colorcombinations.org/palettes/wada-225-carmine-dusky-green */
+:root {
+    --wada-225-carmine-dusky-green-carmine: #cc1236;
+    --wada-225-carmine-dusky-green-dusky-green: #004f46;
+    --wada-225-carmine-dusky-green-dark-slate-purple: #704357;
+}
+
+*/
