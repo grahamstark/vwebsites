@@ -2,11 +2,12 @@
  * The ScotBen page, talking to a microapi server (MicroapiScotben.jl, spec 0.2.0).
  *
  * In place of MicrosimAPIv1's microapi-impl.js, handle_submissions.js and progress-bar.js.
- * Uses, from utils.js: API, summaryHeadline, overallHeadline, setVal, activate_popups and
- * deactivate_popups; and from scotben-params-edit.js: scrapeData and populateForm.
+ * Uses, from utils.js: API, summaryHeadline, overallHeadline, activate_popups and
+ * deactivate_popups; and MicroapiForm, from microapi-form.js, which draws the form from the
+ * server's description of the page.
  *
  * The flow:
- *   1. load the base's SimpleParams values and fill the form;
+ *   1. load the page's description and the base's values, and draw the form;
  *   2. on Run: store the form's values as a set (POST .../sets), then ask for a run of the
  *      base against the base plus that set (POST .../runs);
  *   3. poll the run until it succeeds, then fetch the headlines and each output item.
@@ -15,7 +16,8 @@
  * before returns it at once, finished. On loading, the page asks for the "no change" run
  * (base against base), which is how it shows results straight away.
  *
- * Needs MODEL, EDITION, PAGE and BASE to be defined by the layout.
+ * Needs MODEL, EDITION, PAGE, BASE and FORM_OPTIONS (see MicroapiForm) to be defined by the
+ * layout, and an element #param-form to draw the form in.
  */
 
 const ED_URL = [API.replace(/\/$/, ''), 'models', MODEL, 'editions', EDITION].join('/');
@@ -33,7 +35,8 @@ const OUTPUT_ITEMS = [
 // elements whose ids don't follow the img-/tab- pattern
 const OUTPUT_ELEMENT_IDS = { 'gain_lose_summary': 'gain-lose-summary', 'overall_cost_table': 'overall-cost-table' };
 
-var defaults = null;     // the base's values, for marking changed fields
+var defaults = null;     // the base's values
+var form = null;         // the MicroapiForm
 var pollTimer = null;    // the pending poll, if a run is in progress
 
 /**
@@ -81,33 +84,14 @@ function clearMessage(){
 
 // ------------------------------------------------------------------ field errors
 
-/**
- * The form element for an error's key and index, e.g. taxrates, index 0 => #tax-r-1.
- * Indexes from the server count from 0; the form's rows count from 1.
- */
-function errorElement( key, index ){
-    const tables = { taxrates: 'tax-r', taxbands: 'tax-b', nirates: 'ni-r', nibands: 'ni-b' };
-    if( key in tables ){
-        return index === undefined || index === null ?
-            $( "[id^='" + tables[key] + "-']" ) : $( '#' + tables[key] + '-' + (index + 1) );
-    }
-    return $( '#' + key );
-}
-
 function clearFieldErrors(){
-    $('#mainform .is-invalid').removeClass( 'is-invalid' ).removeAttr( 'title' );
+    form.clearErrors();
 }
 
 /** Mark each field the server rejected, and list the problems. */
 function showFieldErrors( errors ){
-    clearFieldErrors();
-    var items = '';
-    for( const e of errors ){
-        errorElement( e.key, e.index ).addClass( 'is-invalid' ).attr( 'title', e.message );
-        const where = e.key + (e.index === undefined || e.index === null ? '' : ' (row ' + (e.index + 1) + ')');
-        items += '<li>' + where + ': ' + e.message + '</li>';
-    }
-    showMessage( 'danger', 'Please check these values:<ul>' + items + '</ul>' );
+    const items = form.showErrors( errors ).map( t => '<li>' + MicroapiForm.escape( t ) + '</li>' );
+    showMessage( 'danger', 'Please check these values:<ul>' + items.join( '' ) + '</ul>' );
 }
 
 // ------------------------------------------------------------------ sets and runs
@@ -115,10 +99,9 @@ function showFieldErrors( errors ){
 /** Store the form's values as a set. Returns the set's id, or null if they were rejected. */
 async function storeFormValues(){
     try {
-        const { data } = await apiPostJSON( PAGE_URL + '/sets', { values: scrapeData() } );
+        const { data } = await apiPostJSON( PAGE_URL + '/sets', { values: form.scrape() } );
         clearFieldErrors();
         localStorage.setItem( LAST_SET_KEY, data.id );
-        populateForm( data.values, defaults );   // as normalised by the server
         return data.id;
     } catch( e ){
         if( e instanceof ApiError && e.status == 422 && e.problem.errors ){
@@ -277,8 +260,7 @@ async function showResults( runId ){
 /** Back to the base's values, and the "no change" run. */
 async function resetParams(){
     localStorage.removeItem( LAST_SET_KEY );
-    clearFieldErrors();
-    populateForm( defaults, defaults );
+    form.populate( defaults );
     try {
         await startRun( null );
     } catch( e ){
@@ -319,6 +301,7 @@ function toggleSubmitButtons( hasErrors ){
 
 async function initialise(){
     try {
+        const description = await apiGetJSON( PAGE_URL + '/description' );
         defaults = (await apiGetJSON( PAGE_URL + '/sets/' + BASE )).values;
         // carry on from the last set stored from this browser, if it's still there
         var setId = localStorage.getItem( LAST_SET_KEY );
@@ -330,7 +313,8 @@ async function initialise(){
                 setId = null;
             }
         }
-        populateForm( values, defaults );
+        form = new MicroapiForm( document.getElementById( 'param-form' ), description, FORM_OPTIONS );
+        form.populate( values );
         var validator = $('#mainform').validate({
             highlight: function(){ toggleSubmitButtons( validator.numberOfInvalids() > 0 ); },
             unhighlight: function(){ toggleSubmitButtons( validator.numberOfInvalids() > 0 ); }

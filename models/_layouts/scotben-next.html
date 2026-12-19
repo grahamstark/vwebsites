@@ -16,7 +16,15 @@
     <h2>Change Taxes and Benefits</h2>
 </header>
 
-{% include simple-params-inputs.html %}
+{% comment %} The form is drawn from the server's description of the page: see js/microapi-form.js {% endcomment %}
+<form id='mainform' action="thing" method="POST">
+    <div id='param-form'></div>
+</form>
+{% for h in page.form.help %}
+    {% assign help_id = h[1] %}
+    {% assign help_data = site.data.definitions[help_id] %}
+    {% include help-modal.html id=help_id data=help_data %}
+{% endfor %}
 
 {% include submission-block.html %}
 
@@ -86,10 +94,11 @@ const MODEL = "scotben";
 const EDITION = "simple-2026a";
 const PAGE = "SimpleParams";
 const BASE = "{{ page.base | default: 'scotland-2026-27' }}";
+// help pop-ups and panel styles for the form's groups and fields: from the page's front matter
+const FORM_OPTIONS = {{ page.form | jsonify }};
 
 {% include js/utils.js %}
-{% include js/rate-table-edit.js %}
-{% include js/scotben-params-edit.js %}
+{% include js/microapi-form.js %}
 {% include js/microapi-scotben.js %}
 
 $(document).ready(function(){

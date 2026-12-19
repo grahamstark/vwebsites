@@ -7,6 +7,18 @@ order: 1
 category: Scotland
 whichapi: http://microapi-scotben-dev/
 base: scotland-2026-27
+# The form is drawn from the server's description. These link its groups (by the ids the
+# server gives them) to help in _data/definitions.yml, and style the UK-reserved ones.
+form:
+  help:
+    scottish_income_tax: income-tax
+    employee_national_insurance: national-insurance
+    scottish_benefits: scottish-benefits
+    reserved_benefits: reserved-benefits
+  panelClass:
+    employee_national_insurance: ukreserved
+    reserved_benefits: ukreserved
+    taxallowance: ukreserved
 ---
 This is a simple front-end to [ScotBen](https://github.com/grahamstark/ScottishTaxBenefitModel.jl){:target="_blank"} , a microsimulation tax-benefit model of Scotland. You can change taxes and benefits and see how that would affect the people of Scotland. Only a few key parameters are for the main taxes and benefits are here, but the model itself is capable of much more. 
 

@@ -1,0 +1,36 @@
+{% comment %}
+A help pop-up's modal, without the legend that opens it: id, and data with title, summary,
+full and note (as in _data/definitions.yml). help-popup.html adds the legend.
+{% endcomment %}
+<!-- Modal -->
+<div class="modal fade" id="help-{{include.id}}" role='dialog' tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="help-{{include.id}}-title">{{include.data.title}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-justify">
+
+        {% if include.data.summary %}
+            <div class='text-dark'>
+            {{include.data.summary | markdownify}}
+            </div>
+        {% endif %}
+
+        {% if include.data.full %}
+            <div class='text-info small'>
+            {{include.data.full | markdownify}}
+            </div>
+        {% endif %}
+
+        {% if include.data.note %}
+            <div class='text-muted small'>
+            {{include.data.note | markdownify}}
+            </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
